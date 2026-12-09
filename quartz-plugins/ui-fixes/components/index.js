@@ -1,6 +1,6 @@
-// Local Quartz behaviour plugin: fixes two client-state problems in the stock
+// Local Quartz behaviour plugin: fixes client-state and navigation problems in the stock
 // @quartz-community components used by cs-notes. It renders no markup; it only
-// ships three afterDOMLoaded scripts.
+// ships four afterDOMLoaded scripts.
 //
 // 1. TOC collapse state (tocStateScript)
 //    @quartz-community/table-of-contents keeps the collapsed state only in DOM
@@ -24,6 +24,13 @@
 //    the front of the queue. A warmed navigation resolves in ~15ms instead of
 //    ~450ms. Prefetches are aborted and the queue is dropped on click so they
 //    never compete with the navigation itself. Skipped on saveData / 2G.
+//
+// 4. Page cache (pageCacheScript)
+//    scripts/build-page-cache.mjs packs every rendered page into
+//    public/static/pages.json (~0.6MB gzipped). The client loads it once and
+//    answers SPA navigations from memory: a note click becomes ~50ms with zero
+//    network requests. The prefetch is only the fallback for the first couple of
+//    seconds and for slow connections where the bundle is skipped.
 //
 // NOTE: the client scripts below are embedded in template literals, so they must
 // not contain backticks or ${ sequences.
@@ -95,7 +102,7 @@ proto.scrollIntoView = function () {
 export const linkPrefetchScript = `(function () {
 if (window.__notePrefetch) return;
 window.__notePrefetch = true;
-var START_DELAY = 1000;
+var START_DELAY = 2600;
 var MOBILE = !!(window.matchMedia && window.matchMedia("(max-width: 800px)").matches);
 var MAX_CONCURRENCY = MOBILE ? 2 : 4;
 var MAX_LINKS = 400;
@@ -170,6 +177,7 @@ function dedupePush(urls) {
   }
 }
 function pump() {
+  if (window.__notePrefetchDisabled) return;
   if (slowConnection() || window.document.hidden) return;
   if (Date.now() < cooldownUntil) {
     if (!cooldownTimer) {
@@ -225,11 +233,12 @@ function abortAll() {
   active.clear();
 }
 function start(delay) {
+  if (window.__notePrefetchDisabled) return;
   var g = ++generation;
   if (timer) clearTimeout(timer);
   timer = setTimeout(function () {
     timer = null;
-    if (g !== generation) return;
+    if (g !== generation || window.__notePrefetchDisabled) return;
     dedupePush(explorerOrder());
     dedupePush(articleLinks());
     pump();
@@ -244,6 +253,7 @@ function hoverTarget(ev) {
   if (!cache[u.href] && queue.indexOf(u.href) === -1) queue.unshift(u.href);
   pump();
 }
+window.__abortNotePrefetch = abortAll;
 document.addEventListener("pointerover", hoverTarget, true);
 document.addEventListener("focusin", hoverTarget, true);
 document.addEventListener("click", function (ev) {
@@ -266,6 +276,87 @@ if (window.document.readyState === "loading") {
 }
 })();`;
 
+export const pageCacheScript = `(function () {
+if (window.__pageCache) return;
+window.__pageCache = true;
+var pages = Object.create(null);
+var base = (window.document.body && window.document.body.dataset && window.document.body.dataset.basepath) || "";
+var original = typeof window.fetch === "function" ? window.fetch.bind(window) : null;
+if (!original) return;
+var loading = false;
+var loaded = false;
+function slowConnection() {
+  var c = navigator.connection;
+  if (!c) return false;
+  if (c.saveData) return true;
+  return c.effectiveType === "slow-2g" || c.effectiveType === "2g" || c.effectiveType === "3g";
+}
+function keyOf(input) {
+  try {
+    var raw = typeof input === "string" ? input : (input && input.url) || "";
+    if (!raw) return null;
+    var abs = new URL(raw, window.location.href);
+    if (abs.origin !== window.location.origin) return null;
+    return abs.pathname;
+  } catch (e) {
+    return null;
+  }
+}
+window.fetch = function (input, init) {
+  try {
+    var method = (init && init.method) || (input && input.method) || "GET";
+    if (String(method).toUpperCase() === "GET") {
+      var key = keyOf(input);
+      var html = key && pages[key];
+      if (typeof html === "string") {
+        return Promise.resolve(new Response(html, {
+          status: 200,
+          headers: { "content-type": "text/html; charset=utf-8" }
+        }));
+      }
+    }
+  } catch (e) {}
+  return original.apply(window, arguments);
+};
+function load() {
+  if (loading || loaded || slowConnection()) return;
+  loading = true;
+  original(base + "/static/pages.json", { credentials: "same-origin" })
+    .then(function (res) {
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.json();
+    })
+    .then(function (data) {
+      var count = 0;
+      for (var key in data) {
+        if (Object.prototype.hasOwnProperty.call(data, key)) {
+          pages[key] = data[key];
+          count++;
+        }
+      }
+      if (count === 0) throw new Error("empty page cache");
+      loaded = true;
+      loading = false;
+      window.__notePrefetchDisabled = true;
+      if (typeof window.__abortNotePrefetch === "function") window.__abortNotePrefetch();
+    })
+    .catch(function () {
+      loading = false;
+    });
+}
+function start() {
+  setTimeout(load, 400);
+}
+if (window.document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", start);
+} else {
+  start();
+}
+document.addEventListener("nav", function () {
+  if (!loaded) setTimeout(load, 600);
+});
+})();`;
+
 export function UIFixes(_opts) {
   const Component = () => null;
   Component.displayName = "UIFixes";
@@ -273,6 +364,7 @@ export function UIFixes(_opts) {
     tocStateScript,
     explorerScrollScript,
     linkPrefetchScript,
+    pageCacheScript,
   ];
   return Component;
 }

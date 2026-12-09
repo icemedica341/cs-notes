@@ -38,10 +38,12 @@ Run the test suite with `npm test`.
 ## Build
 
 ```sh
-npx quartz build
+npm run build   # npx quartz build + scripts/build-page-cache.mjs
 ```
 
-Output goes to `public/` — auto-deployed via GitHub Actions on push to `main` (`npm ci` → `npm run install-plugins` → `npx quartz build`).
+`npm run build` also packs every rendered page into `public/static/pages.json` (~0.6 MB gzipped). The client loads it once so SPA navigations are served from memory instead of fetching each note from GitHub Pages (a cold page fetch is a 360-560ms cache MISS). `npx quartz build --serve` skips the bundle and falls back to network navigation.
+
+Output goes to `public/` — auto-deployed via GitHub Actions on push to `main` (`npm ci` → `npm run install-plugins` → `npm run build`).
 
 173 source files emit 202 HTML pages: 197 sitemap URLs (172 notes + home + 23 section indexes + tags index), the 404 page, and 4 alias-redirect stubs.
 

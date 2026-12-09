@@ -8,6 +8,7 @@ import {
   UIFixes,
   explorerScrollScript,
   linkPrefetchScript,
+  pageCacheScript,
   tocStateScript,
 } from "./components/index.js";
 
@@ -19,6 +20,7 @@ describe("plugin wiring", () => {
       tocStateScript,
       explorerScrollScript,
       linkPrefetchScript,
+      pageCacheScript,
     ]);
   });
 
@@ -101,5 +103,25 @@ describe("link prefetch", () => {
     assert.ok(linkPrefetchScript.includes("explorer a.active"));
     assert.ok(linkPrefetchScript.includes("activeIndex"));
     assert.ok(linkPrefetchScript.includes("Math.abs(a.idx - activeIndex)"));
+  });
+});
+
+describe("page cache", () => {
+  test("serves cached pages by overriding fetch for GET navigations", () => {
+    assert.ok(pageCacheScript.includes("window.fetch = function"));
+    assert.ok(pageCacheScript.includes("new Response(html"));
+    assert.ok(pageCacheScript.includes("pages[key]"));
+  });
+
+  test("loads the generated bundle and then disables prefetch", () => {
+    assert.ok(pageCacheScript.includes('"/static/pages.json"'));
+    assert.ok(pageCacheScript.includes("res.json()"));
+    assert.ok(pageCacheScript.includes("__notePrefetchDisabled"));
+    assert.ok(pageCacheScript.includes("__abortNotePrefetch"));
+  });
+
+  test("is skipped on metered / slow connections", () => {
+    assert.ok(pageCacheScript.includes("slowConnection"));
+    assert.ok(pageCacheScript.includes("saveData"));
   });
 });
