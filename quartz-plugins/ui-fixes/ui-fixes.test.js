@@ -7,16 +7,18 @@ import assert from "node:assert";
 import {
   UIFixes,
   explorerScrollScript,
+  linkPrefetchScript,
   tocStateScript,
 } from "./components/index.js";
 
 describe("plugin wiring", () => {
-  test("exposes both afterDOMLoaded scripts", () => {
+  test("exposes all afterDOMLoaded scripts", () => {
     const Component = UIFixes();
     assert.strictEqual(Component.displayName, "UIFixes");
     assert.deepStrictEqual(Component.afterDOMLoaded, [
       tocStateScript,
       explorerScrollScript,
+      linkPrefetchScript,
     ]);
   });
 
@@ -72,5 +74,32 @@ describe("explorer scroll isolation", () => {
   test("centres the link in the sidebar scroller", () => {
     assert.ok(explorerScrollScript.includes("container.scrollTop"));
     assert.ok(explorerScrollScript.includes("clientHeight"));
+  });
+});
+
+describe("link prefetch", () => {
+  test("prefetches same-origin note links with the HTTP cache", () => {
+    assert.ok(linkPrefetchScript.includes("fetch(target, options)"));
+    assert.ok(linkPrefetchScript.includes("response.text()"));
+    assert.ok(linkPrefetchScript.includes('credentials: "same-origin"'));
+  });
+
+  test("caps concurrency and stays off metered connections", () => {
+    assert.ok(linkPrefetchScript.includes("MAX_CONCURRENCY"));
+    assert.ok(linkPrefetchScript.includes("slowConnection"));
+    assert.ok(linkPrefetchScript.includes("saveData"));
+    assert.ok(linkPrefetchScript.includes("effectiveType"));
+  });
+
+  test("aborts queued prefetches when the user clicks a link", () => {
+    assert.ok(linkPrefetchScript.includes('document.addEventListener("click"'));
+    assert.ok(linkPrefetchScript.includes("abortAll"));
+    assert.ok(linkPrefetchScript.includes("ctrl.abort()"));
+  });
+
+  test("warms the nearest explorer links first", () => {
+    assert.ok(linkPrefetchScript.includes("explorer a.active"));
+    assert.ok(linkPrefetchScript.includes("activeIndex"));
+    assert.ok(linkPrefetchScript.includes("Math.abs(a.idx - activeIndex)"));
   });
 });

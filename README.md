@@ -31,7 +31,7 @@ Run the test suite with `npm test`.
 | `quartz-plugins/explorer-loop6/`       | Explorer behaviour: expand/collapse all, A-Z/Z-A sort, locate+centre the note   |
 | `quartz-plugins/section-search-index/` | Search index of headings (a navigator, not a full-text search)                  |
 | `quartz-plugins/toc-ids/`              | Re-derives the TOC from rendered heading ids so every TOC link is a real anchor |
-| `quartz-plugins/ui-fixes/`             | Persists TOC collapse state and keeps explorer locate off the page scroll       |
+| `quartz-plugins/ui-fixes/`             | Persists TOC collapse, keeps locate off the page scroll, prefetches note links  |
 | `public/`                              | Build output (gitignored, deployed via GitHub Actions)                          |
 | `quartz.ts` / `quartz.config.yaml`     | Build entry points                                                              |
 
