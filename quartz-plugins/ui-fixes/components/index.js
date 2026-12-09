@@ -97,13 +97,15 @@ if (window.__notePrefetch) return;
 window.__notePrefetch = true;
 var START_DELAY = 1000;
 var MOBILE = !!(window.matchMedia && window.matchMedia("(max-width: 800px)").matches);
-var MAX_CONCURRENCY = MOBILE ? 3 : 6;
+var MAX_CONCURRENCY = MOBILE ? 2 : 4;
 var MAX_LINKS = 400;
 var cache = Object.create(null);
 var queue = [];
 var active = new Map();
 var timer = null;
 var generation = 0;
+var cooldownUntil = 0;
+var cooldownTimer = null;
 function slowConnection() {
   var c = navigator.connection;
   if (!c) return false;
@@ -169,6 +171,15 @@ function dedupePush(urls) {
 }
 function pump() {
   if (slowConnection() || window.document.hidden) return;
+  if (Date.now() < cooldownUntil) {
+    if (!cooldownTimer) {
+      cooldownTimer = setTimeout(function () {
+        cooldownTimer = null;
+        pump();
+      }, cooldownUntil - Date.now() + 250);
+    }
+    return;
+  }
   while (queue.length > 0 && active.size < MAX_CONCURRENCY) {
     var url = queue.shift();
     if (cache[url]) continue;
@@ -176,10 +187,15 @@ function pump() {
     var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
     if (controller) active.set(controller, url);
     (function (target, ctrl) {
-      var options = { credentials: "same-origin" };
+      var options = { credentials: "same-origin", priority: "low" };
       if (ctrl) options.signal = ctrl.signal;
       window.fetch(target, options)
         .then(function (response) {
+          if (response.status === 429 || response.status === 503) {
+            cooldownUntil = Date.now() + 5000;
+            delete cache[target];
+            throw new Error("HTTP " + response.status);
+          }
           if (!response.ok) throw new Error("HTTP " + response.status);
           return response.text();
         })
