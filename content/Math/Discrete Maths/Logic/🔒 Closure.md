@@ -68,11 +68,11 @@ $$
 
 ## 🔗 Cross-links for Vault Integration
 
-- [[Rational Closure: Fraction Operations and Integer Properties]]
-- [[Parity Propagation: Even × Odd Rules]]
-- [[Irrational Arithmetic: Cancellation and Residue Detection]]
-- [[Audit Logic: Truth Tables and Counterexamples]]
-- [[Overflow Detection: Closure and Residue Analysis]]
+- Rational Closure: Fraction Operations and Integer Properties
+- Parity Propagation: Even × Odd Rules
+- Irrational Arithmetic: Cancellation and Residue Detection
+- Audit Logic: Truth Tables and Counterexamples
+- Overflow Detection: Closure and Residue Analysis
 
 ---
 

@@ -17,9 +17,11 @@ Understand how the same solution can be written in two different styles:
 
 Given:
 $$
-x = -4t - 3s \\
-y = t \\
-z = s
+\begin{aligned}
+x &= -4t - 3s \\
+y &= t \\
+z &= s
+\end{aligned}
 $$
 
 ### 🧾 Row Form — *View by Parameter*

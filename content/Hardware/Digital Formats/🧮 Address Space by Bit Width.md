@@ -8,9 +8,9 @@ draft: false
 
 | Address Width | Formula                 | Bytes (exact)                     | Binary Capacity (IEC) | Decimal Capacity (SI) |
 |---------------|-------------------------|------------------------------------|-----------------------|-----------------------|
-| **16‑bit**    | $2^{16} × 1 \text{B}$              | 65 536 B                           | 64 KiB                | ~65.5 KB              |
-| **32‑bit**    | $2^{32} × 1 \text{B}$              | 4 294 967 296 B                    | 4 GiB                 | ~4.29 GB              |
-| **64‑bit**    | $2^{64} × 1 \text{B}$              | 18 446 744 073 709 551 616 B       | 16 EiB                | ~18.45 EB             |
+| **16‑bit**    | $2^{16} × 1\,\text{B}$              | 65 536 B                           | 64 KiB                | ~65.5 KB              |
+| **32‑bit**    | $2^{32} × 1\,\text{B}$              | 4 294 967 296 B                    | 4 GiB                 | ~4.29 GB              |
+| **64‑bit**    | $2^{64} × 1\,\text{B}$              | 18 446 744 073 709 551 616 B       | 16 EiB                | ~18.45 EB             |
 
 ---
 
@@ -32,3 +32,4 @@ draft: false
 Bytes_to_Bits  = Bytes × 8
 KiB_to_KB      ≈ KiB × 1.024
 Binary_to_Dec  ≈ Bytes × (1024^n / 1000^n)
+```

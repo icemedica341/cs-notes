@@ -57,6 +57,6 @@ It starts when the computer powers on and continues until shutdown, looping bill
 
 ## 📌 Related Notes
 
-- [[Machine Code]]
-- [[Bytecode]]
-- [[Instruction Pipelining]]
+- Machine Code
+- [[🧩 Bytecode|Bytecode]]
+- Instruction Pipelining

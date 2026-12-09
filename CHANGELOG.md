@@ -9,20 +9,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Heading-navigator search: `quartz-plugins/section-search-index` wraps the stock content index and adds one entry per rendered heading h2-h4 (`slug#anchor`), so search results jump straight to a section. Page entries keep title/slug/tags but lose body text, so search no longer behaves like ctrl+F. Index: 1,371 entries = 197 page entries + 1,174 section entries.
+- `quartz-plugins/toc-ids`: local transformer (order 55, after rehype-slug and the stock TOC) that re-derives the TOC from the rendered heading ids, so every TOC href is a real anchor.
+- `quartz-plugins/ui-fixes`: afterDOMLoaded scripts that persist the TOC collapsed state (`localStorage` key `tocCollapsed`) across SPA navigation, and redirect the explorer's `scrollIntoView` into the sidebar scroller instead of the page window.
+- Tests: 21 new assertions in `quartz-plugins/toc-ids/src/index.test.ts` and `quartz-plugins/ui-fixes/ui-fixes.test.js`; `npm test` 201/201.
 - Loop 6 retry surgical 2: explorer expand-all/contract-all button (F1) + folders open by default (F4, folderClickBehavior link). F2 sort + F3 locate deferred to Loop 7.
-- Loop 7 surgical 2: explorer sort toggle A-Z/Z-A (F2, `explorerSortDir` localStorage persist, folders-first both ways, button next to expand/collapse) + locate+centre active link (F3, ancestors expanded, centred in `.explorer-content`, page scroll untouched, 3s flash). E2E: `quartz-plugins/explorer-loop6/sort-locate.test.js` (15 tests).
+- Loop 7 surgical 2: explorer sort toggle A-Z/Z-A (F2, `explorerSortDir` localStorage persist, folders-first both ways, button next to expand/collapse) + locate+centre active link (F3, ancestors expanded, centred in the sidebar scroller, page scroll untouched, 3s flash). E2E: `quartz-plugins/explorer-loop6/sort-locate.test.js`.
 
 ### Fixed
 
-- Folder 404s: lowercased section links in `content/index.md` (`./hardware/`, `./math/`, `./software/`, `./networking/`); Quartz `slugifyPath` lowercases every segment so capital links 404'd on case-sensitive Pages.
+- TOC links could jump to the wrong heading. The stock TOC transformer slugged only headings at depth <= maxDepth with its own github-slugger, while rehype-slug ids every heading h1-h6; duplicate text therefore got different suffixes (`#example-1` in the TOC vs `#example-4` on the page). The TOC now uses the ids the page actually renders; `section-search-index` anchor warnings went from 4 to 0.
+- Notes with a single qualifying heading had no TOC at all (stock check is `entries > minEntries`, so the default `minEntries: 1` required two). One-entry TOCs now render (home, Thermometer Code, Multiplexer).
+- Collapsing the TOC then clicking a note re-expanded it: SPA micromorph restores the server markup and nothing persisted the class. The collapsed state now survives navigation and reloads.
+- The page scrolled itself down on load and bounced on every note click. The stock explorer calls `scrollIntoView` on the active link, which also scrolls the window, and `base.scss` sets `scroll-behavior: smooth`: measured 0 -> 368px about 1.2s after load and a ~460px bounce per navigation. Locate is now confined to the sidebar scroller, and `html { scroll-behavior: auto }` stops the SPA's scroll-to-top from animating.
+- Explorer locate centred against `.explorer-content` (overflow:hidden) instead of the real scroller `ul.explorer-ul.overflow`; it only moved 34px and usually left the active link off screen.
+- 19 dangling `[[wikilinks]]` in 5 notes rendered as 404 links (unwritten "related" notes). They stay as plain text now; four that had a real destination were pointed at it (`Bytecode`, `Virtual Machines`, `JIT Compilation`, `Duality Principle`). 476 internal links and 2,548 anchored links now resolve with 0 broken.
+- Stale anchor `🧮 Boolean Algebra#📏 Fundamental Laws (Logical Form)` -> `#📏 Fundamental Laws`.
+- Matrices note: display math indented as list continuation plus a stray `> >` broke the callout and swallowed the Summary heading and table (raw `\mathbf`, literal `[!Note]`).
+- Two notes ended with an unclosed code fence (`Address Space by Bit Width`, `Boolean Equivalence`).
+- A display-math block used `\\` without an environment (Parametric vs Argument note) and three math expressions contained U+202F (Address Space note), making KaTeX warn. Wrapped in `aligned` and replaced with `\,`; the build is warning-free.
+- Folder 404s: lowercased section links in `content/index.md` (`./hardware/`, `./math/`, `./software/`); Quartz `slugifyPath` lowercases every segment so capital links 404'd on case-sensitive Pages.
 - Removed `aliases: ["networking"]` self-alias on `content/networking/index.md` (stray root `public/networking.html` alongside real `public/networking/index.html`).
-- Pointed `package.json` homepage/repository + `README.md` site URL at `cs-notes` (was `cs-notes`); `quartz.config.yaml` baseUrl + footer already correct, no change.
+- Pointed `package.json` homepage/repository + `README.md` site URL at `cs-notes`; `quartz.config.yaml` baseUrl + footer already correct, no change.
 - Rebuilt from deleted `public/` (gitignored build output, safe to delete); `alias-redirects` case-redirect stubs for old capital leaf URLs kept as desirable redirects.
-- Live verification 2026-10-02 (Actions run 36958978106 success): `/`, `/hardware/`, `/math/`, `/software/`, `/networking/`, leaf + `/tags/` all 200. (Full evidence was `cs-notes-404-fix.md`, folded here and removed.)
 
 ### Proof
 
-- npx quartz build EXIT 0, 178 parsed / 426 emitted; sitemap 202 locs (177 notes + root + 23 folders + tags index), 202 icemedica341, 0 networking; SPEC Loop 6 retry scope F1+F4: 202/202 (SPEC text says 203; actual 202 = 177 notes + root + 23 folders + tags index; stale pre-loop public held 213 incl. removed networking folder page). Playwright single check clean-storage first-visit 23/23 open label Collapse-all; contract-all 0/23 label Expand-all; expand-all 23/23 label Collapse-all. grep icemedica341 zero in content/ quartz/ quartz-plugins/; graph canvas absent.
+- `npx quartz build` EXIT 0: 173 parsed / 251 emitted, 0 KaTeX warnings, 0 `section-search-index` anchor warnings. `npm test` 201/201.
+- Static audit over the 202 built pages: 0 broken internal links, 0 broken anchors, 0 missing assets, 0 literal `[!`/`$$`/`[[` in rendered text, 0 `katex-error`; TOC hrefs match the rendered heading text on every page (15 remaining mismatches are only raw-LaTeX vs rendered math in heading text).
+- Playwright (local preview): load lands at scrollY 0; TOC collapse survives reload and navigation; note click keeps scrollY 0 and centres the active note in the sidebar; search result navigates to its section; explorer expand-all/sort/ locate work; dark mode and mobile drawer work; 404 returns 404.
+- Live verification 2026-10-02 (Actions run 36958978106 success): `/`, `/hardware/`, `/math/`, `/software/`, leaf + `/tags/` all 200. (Full evidence was `cs-notes-404-fix.md`, folded here and removed.)
 
 ## [0.3.2] - 2026-10-02
 

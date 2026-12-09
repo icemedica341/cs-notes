@@ -20,7 +20,7 @@ A function’s output is either **ON** or **OFF**
 > - All input combinations that turn it **ON**
 > - Or all combinations that turn it **OFF**
 
-Defining one automatically defines the other—this is the [[Principle of Duality]]
+Defining one automatically defines the other—this is the [[🧮 Boolean Algebra#🔄 Duality Principle|Principle of Duality]]
 
 We only need to choose one side to work with.
 

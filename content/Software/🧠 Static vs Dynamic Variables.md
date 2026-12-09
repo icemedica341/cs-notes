@@ -95,8 +95,8 @@ def quack_and_walk(thing):
 
 ## 🔗 Related Notes
 
-- [[Type Systems — Nominal vs Structural]]
-- [[Polymorphism — Static, Dynamic, and Duck]]
-- [[Function Overloading vs Duck Behavior]]
-- [[Error Handling in Dynamic Languages]]
-- [[Compile-Time vs Runtime Logic]]
+- Type Systems — Nominal vs Structural
+- Polymorphism — Static, Dynamic, and Duck
+- Function Overloading vs Duck Behavior
+- Error Handling in Dynamic Languages
+- Compile-Time vs Runtime Logic

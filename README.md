@@ -1,6 +1,6 @@
 # CS Notes
 
-Computer science notes — math, hardware, networking, and systems engineering — built as a static site with [Quartz](https://quartz.jzhao.xyz/).
+Computer science notes — math, hardware, and software — built as a static site with [Quartz](https://quartz.jzhao.xyz/).
 
 **Site:** https://icemedica341.github.io/cs-notes/
 
@@ -19,15 +19,21 @@ npx quartz build --serve
 
 `install-plugins` links local `quartz-plugins/` into the build (also runs automatically as `prebuild`).
 
+Run the test suite with `npm test`.
+
 ## Structure
 
-| Path                 | What                                                  |
-| -------------------- | ----------------------------------------------------- |
-| `content/`           | Markdown source (174 notes)                           |
-| `quartz.config.yaml` | Site config (title, baseUrl, theme, plugin list)      |
-| `quartz/`            | Quartz SSG core (bootstrap CLI, layouts, components)  |
-| `quartz-plugins/`    | Local plugins (explorer sort + locate, see `loader/`) |
-| `public/`            | Build output (gitignored, deployed via GitHub Actions) |
+| Path                                   | What                                                                            |
+| -------------------------------------- | ------------------------------------------------------------------------------- |
+| `content/`                             | Markdown source (173 files: 172 notes + the home page)                          |
+| `quartz.config.yaml`                   | Site config (title, baseUrl, theme, plugin list, layout slots)                  |
+| `quartz/`                              | Quartz SSG core (bootstrap CLI, layouts, components)                            |
+| `quartz-plugins/explorer-loop6/`       | Explorer behaviour: expand/collapse all, A-Z/Z-A sort, locate+centre the note   |
+| `quartz-plugins/section-search-index/` | Search index of headings (a navigator, not a full-text search)                  |
+| `quartz-plugins/toc-ids/`              | Re-derives the TOC from rendered heading ids so every TOC link is a real anchor |
+| `quartz-plugins/ui-fixes/`             | Persists TOC collapse state and keeps explorer locate off the page scroll       |
+| `public/`                              | Build output (gitignored, deployed via GitHub Actions)                          |
+| `quartz.ts` / `quartz.config.yaml`     | Build entry points                                                              |
 
 ## Build
 
@@ -37,7 +43,7 @@ npx quartz build
 
 Output goes to `public/` — auto-deployed via GitHub Actions on push to `main` (`npm ci` → `npm run install-plugins` → `npx quartz build`).
 
-174 source notes emit 198 sitemap URLs (174 notes + 23 section indexes + tags index).
+173 source files emit 202 HTML pages: 197 sitemap URLs (172 notes + home + 23 section indexes + tags index), the 404 page, and 4 alias-redirect stubs.
 
 ## License
 

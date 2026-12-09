@@ -65,9 +65,9 @@ It’s designed to be executed by a **process virtual machine** (VM) rather than
 
 ## 📌 Related Notes
 
-- [[Virtual Machines — System vs Process]]
-- [[Just‑In‑Time Compilation]]
-- [[Machine Code]]
+- [[🖥 Virtual Machines|Virtual Machines — System vs Process]]
+- [[⚙️ Compiler Types#🚀 Just‑In‑Time (JIT) Compilation|Just-In-Time Compilation]]
+- Machine Code
 
 ## 🔤 Bytecode / Disassembly Suffix Legend
 

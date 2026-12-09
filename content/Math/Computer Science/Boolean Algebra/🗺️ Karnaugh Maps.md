@@ -34,7 +34,7 @@ draft: false
 > **Consensus**:
 > > It's absorption but a different more complicated version
 >
-> Check out [[🧮 Boolean Algebra#📏 Fundamental Laws (Logical Form) | Boolean Algebra Laws]]
+> Check out [[🧮 Boolean Algebra#📏 Fundamental Laws | Boolean Algebra Laws]]
 
 ---
 
