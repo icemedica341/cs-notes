@@ -1,0 +1,25 @@
+{
+  "name": "ui-fixes",
+  "version": "1.0.0",
+  "description": "Client-state fixes for the stock TOC and explorer: TOC collapse persistence + explorer scroll isolation.",
+  "type": "module",
+  "exports": {
+    "./components": "./components/index.js"
+  },
+  "quartz": {
+    "name": "ui-fixes",
+    "displayName": "UI Fixes",
+    "description": "TOC collapse persistence and explorer scroll isolation; no visible markup of its own.",
+    "version": "1.0.0",
+    "category": "component",
+    "quartzVersion": ">=5.0.0",
+    "components": {
+      "UIFixes": {
+        "displayName": "UI Fixes",
+        "description": "Persists the TOC collapsed state across SPA navigation and stops the explorer's locate call from scrolling the page window.",
+        "defaultPosition": "right",
+        "defaultPriority": 11
+      }
+    }
+  }
+}

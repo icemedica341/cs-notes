@@ -1,5 +1,14 @@
 @use "./variables.scss" as *;
 
+// --- 0. nav-scroll: SPA navigation must land at the top instantly ---
+// base.scss sets `scroll-behavior: smooth`, which turns the SPA router's
+// `window.scrollTo({ top: 0 })` after each navigation into a ~500ms glide from
+// the previous page's scroll offset. That reads as a page reload/jump on every
+// note click. Anchor jumps do not need the animation either.
+html {
+  scroll-behavior: auto;
+}
+
 // Primary 2.10.0 reading-view port (light mode).
 // Snippet sources live in the author's Obsidian vault; Quartz equivalents below.
 // Palette (Primary light tokens): paper #f9f3ec, sidebar #eee7dd,

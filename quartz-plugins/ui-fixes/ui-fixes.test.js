@@ -1,0 +1,76 @@
+// Wiring tests for the ui-fixes behaviour plugin.
+// The two client scripts are shipped as strings (they are embedded into the bundle),
+// so these assert the invariants that make the fixes work rather than the DOM result;
+// the browser-level evidence lives in the Playwright checks in the changelog.
+import test, { describe } from "node:test";
+import assert from "node:assert";
+import {
+  UIFixes,
+  explorerScrollScript,
+  tocStateScript,
+} from "./components/index.js";
+
+describe("plugin wiring", () => {
+  test("exposes both afterDOMLoaded scripts", () => {
+    const Component = UIFixes();
+    assert.strictEqual(Component.displayName, "UIFixes");
+    assert.deepStrictEqual(Component.afterDOMLoaded, [
+      tocStateScript,
+      explorerScrollScript,
+    ]);
+  });
+
+  test("scripts are guarded against double registration", () => {
+    assert.ok(tocStateScript.includes("window.__tocStateFix"));
+    assert.ok(explorerScrollScript.includes("window.__explorerScrollFix"));
+  });
+});
+
+describe("TOC state persistence", () => {
+  test("uses a stable localStorage key", () => {
+    assert.ok(tocStateScript.includes('localStorage.getItem(KEY) === "1"'));
+    assert.ok(tocStateScript.includes("localStorage.setItem(KEY"));
+  });
+
+  test("toggles both the header and the content class", () => {
+    assert.ok(tocStateScript.includes(".toc-header"));
+    assert.ok(tocStateScript.includes(".toc-content"));
+    assert.ok(tocStateScript.includes('classList.toggle("collapsed"'));
+    assert.ok(tocStateScript.includes("aria-expanded"));
+  });
+
+  test("re-applies after SPA navigation and render", () => {
+    assert.ok(
+      tocStateScript.includes('document.addEventListener("nav", apply)'),
+    );
+    assert.ok(
+      tocStateScript.includes('document.addEventListener("render", apply)'),
+    );
+  });
+
+  test("records the state after the component's own click handler runs", () => {
+    // Bubble-phase document listener fires after the header's handler, so the class
+    // already reflects the new state when we persist it.
+    assert.ok(tocStateScript.includes('document.addEventListener("click"'));
+    assert.ok(tocStateScript.includes('closest(".toc-header")'));
+  });
+});
+
+describe("explorer scroll isolation", () => {
+  test("patches scrollIntoView and restores the original for other elements", () => {
+    assert.ok(explorerScrollScript.includes("Element.prototype"));
+    assert.ok(explorerScrollScript.includes("original.apply(this, arguments)"));
+    assert.ok(explorerScrollScript.includes('closest(".explorer")'));
+  });
+
+  test("resolves the real scroll container instead of the page window", () => {
+    assert.ok(explorerScrollScript.includes("getComputedStyle"));
+    assert.ok(explorerScrollScript.includes("overflowY"));
+    assert.ok(explorerScrollScript.includes(".explorer-ul.overflow"));
+  });
+
+  test("centres the link in the sidebar scroller", () => {
+    assert.ok(explorerScrollScript.includes("container.scrollTop"));
+    assert.ok(explorerScrollScript.includes("clientHeight"));
+  });
+});

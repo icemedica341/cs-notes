@@ -100,7 +100,12 @@ describe("F2+F3 client script wiring (shipped artifact)", () => {
     assert.ok(loop7Script.includes("ul.explorer-ul"))
   })
 
-  test("locate centres inside .explorer-content and never moves page scroll", () => {
+  test("locate centres inside the real explorer scroller and never moves page scroll", () => {
+    // The scrollable box is ul.explorer-ul.overflow, not .explorer-content
+    // (which is overflow:hidden). Centring against .explorer-content only moved
+    // 34px and left the active link off-screen.
+    assert.ok(loop7Script.includes("scrollerOf"))
+    assert.ok(loop7Script.includes(".explorer-ul.overflow"))
     assert.ok(loop7Script.includes(".explorer-content"))
     assert.ok(loop7Script.includes("getBoundingClientRect"))
     assert.ok(loop7Script.includes("scrollTo"))

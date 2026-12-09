@@ -78,6 +78,22 @@ function explorers() {
   return Array.prototype.slice.call(document.querySelectorAll("div.explorer"));
 }
 function contentOf(root) { return root.querySelector(".explorer-content"); }
+// The scrollable box in @quartz-community/explorer is the inner
+// ul.explorer-ul.overflow, not .explorer-content (which is overflow:hidden).
+// Centring against .explorer-content only moved 34px; the active link is usually
+// hundreds of pixels away. Resolve the real scroller instead.
+function scrollerOf(root) {
+  var ul = root.querySelector(".explorer-ul.overflow") || root.querySelector(".explorer-ul");
+  if (ul && ul.scrollHeight > ul.clientHeight) return ul;
+  var nodes = root.querySelectorAll("*");
+  for (var i = 0; i < nodes.length; i++) {
+    var cs = window.getComputedStyle(nodes[i]);
+    if (/(auto|scroll)/.test(cs.overflowY) && nodes[i].scrollHeight > nodes[i].clientHeight) {
+      return nodes[i];
+    }
+  }
+  return ul || contentOf(root);
+}
 function entryInfo(li) {
   var fc = li.querySelector(":scope > .folder-container");
   if (fc) {
@@ -173,7 +189,7 @@ function expandAncestors(root, link) {
   if (changed) writeTree(saved);
 }
 function centreLink(root, link) {
-  var container = contentOf(root);
+  var container = scrollerOf(root);
   if (!container) return;
   var pageY = (typeof window.scrollY === "number") ? window.scrollY : 0;
   try {

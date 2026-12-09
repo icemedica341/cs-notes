@@ -1,0 +1,30 @@
+{
+  "name": "toc-ids",
+  "version": "1.0.0",
+  "description": "Local Quartz transformer that re-derives the TOC from rendered heading ids, so every TOC href matches a real heading anchor.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "scripts": {
+    "build": "tsc"
+  },
+  "quartz": {
+    "name": "toc-ids",
+    "displayName": "TOC IDs",
+    "description": "Re-derives the Table of Contents from rehype-slug heading ids (fixes wrong/missing TOC anchors).",
+    "version": "1.0.0",
+    "category": "transformer",
+    "quartzVersion": ">=5.0.0",
+    "defaultOrder": 55,
+    "defaultEnabled": true,
+    "defaultOptions": {
+      "maxDepth": 3,
+      "minEntries": 1,
+      "showByDefault": true
+    }
+  }
+}

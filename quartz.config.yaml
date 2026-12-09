@@ -73,6 +73,19 @@ plugins:
     layout:
       position: right
       priority: 10
+  # Local transformer: re-derive the TOC from rendered heading ids so every TOC
+  # href is a real anchor (stock transformer's own slugger disagrees with
+  # rehype-slug on duplicate suffixes; see quartz-plugins/toc-ids).
+  - source: "./quartz-plugins/toc-ids"
+    enabled: true
+    order: 55
+  # Local behaviour fix: persist TOC collapse state + keep explorer locate from
+  # scrolling the page window (renders no markup; see quartz-plugins/ui-fixes).
+  - source: ./quartz-plugins/ui-fixes
+    enabled: true
+    layout:
+      position: right
+      priority: 11
   - source: "@quartz-community/crawl-links"
     enabled: true
     options:
